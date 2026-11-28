@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f4f6;
+            color: #222;
+        }
+
+        header {
+            background: #173b68;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 25px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        h2 {
+            color: #173b68;
+            margin-top: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-top: 6px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            background: #245b96;
+            cursor: pointer;
+            margin: 5px 3px 5px 0;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .update-btn {
+            background: #198754;
+        }
+
+        .merit-btn {
+            background: #7045a0;
+        }
+
+        .search-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-area input {
+            max-width: 300px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 850px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 11px;
+            text-align: left;
+        }
+
+        th {
+            background: #173b68;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f4f6f8;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        #message {
+            padding: 12px;
+            margin-bottom: 15px;
+            display: none;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Management System</h1>
+    <p>Spring Boot + Spring Data JPA + MySQL</p>
+</header>
+
+<div class="container">
+
+    <div id="message"></div>
+
+    <!-- Add Student -->
+    <div class="card">
+        <h2>Add Student</h2>
+
+        <form id="studentForm">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Student ID</label>
+                    <input type="number" id="studentId" required>
+                </div>
+
+                <div>
+                    <label>Student Name</label>
+                    <input type="text" id="studentName" required>
+                </div>
+
+                <div>
+                    <label>Email</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div>
+                    <label>Course Name</label>
+                    <input type="text" id="courseName" required>
+                </div>
+
+                <div>
+                    <label>Programming Score</label>
+                    <input type="number" id="programmingScore"
+                           min="0" max="100" step="0.01" required>
+                </div>
+
+                <div>
+                    <label>Mathematics Score</label>
+                    <input type="number" id="mathematicsScore"
+                           min="0" max="100" step="0.01" required>
+                </div>
+
+                <div>
+                    <label>Technical Skills</label>
+                    <input type="text" id="technicalSkills"
+                           placeholder="Java, Python, SQL">
+                </div>
+
+            </div>
+
+            <br>
+            <button type="submit">Add Student</button>
+
+        </form>
+    </div>
+
+    <!-- Search Student -->
+    <div class="card">
+        <h2>Search Student</h2>
+
+        <div class="search-area">
+            <input type="number" id="searchId"
+                   placeholder="Enter Student ID">
+
+            <button onclick="searchStudent()">Search</button>
+            <button onclick="loadStudents()">View All Students</button>
+        </div>
+
+        <div class="table-wrapper">
+            <div id="searchResult"></div>
+        </div>
+    </div>
+
+    <!-- Update Student -->
+    <div class="card">
+        <h2>Update Student Scores and Skills</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Student ID</label>
+                <input type="number" id="updateId">
+            </div>
+
+            <div>
+                <label>Programming Score</label>
+                <input type="number" id="updateProgramming"
+                       min="0" max="100" step="0.01"
+                       placeholder="Leave blank to skip">
+            </div>
+
+            <div>
+                <label>Mathematics Score</label>
+                <input type="number" id="updateMathematics"
+                       min="0" max="100" step="0.01"
+                       placeholder="Leave blank to skip">
+            </div>
+
+            <div>
+                <label>Technical Skills</label>
+                <input type="text" id="updateSkills"
+                       placeholder="Java, Python, SQL">
+            </div>
+
+        </div>
+
+        <br>
+        <button class="update-btn" onclick="updateStudent()">
+            Update Student
+        </button>
+    </div>
+
+    <!-- All Students -->
+    <div class="card">
+        <h2>All Students</h2>
+
+        <button onclick="loadStudents()">Refresh Students</button>
+
+        <button class="merit-btn" onclick="loadMeritList()">
+            Display Merit List
+        </button>
+
+        <div class="table-wrapper" id="studentTable"></div>
+    </div>
+
+</div>
+
+<script>
+
+    const API = "http://localhost:8081/api/students";
+
+    function showMessage(message, success = true) {
+
+        const box = document.getElementById("message");
+
+        box.innerText = message;
+        box.className = success ? "success" : "error";
+        box.style.display = "block";
+    }
+
+    async function handleResponse(response) {
+
+        const text = await response.text();
+
+        if (!response.ok) {
+            throw new Error(text || "Request failed");
+        }
+
+        return text ? JSON.parse(text) : null;
+    }
+
+    // Display student table
+    function displayStudents(students, elementId) {
+
+        const container = document.getElementById(elementId);
+
+        if (!students || students.length === 0) {
+            container.innerHTML = "<p>No students found.</p>";
+            return;
+        }
+
+        let html = `
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Programming</th>
+                    <th>Mathematics</th>
+                    <th>Average</th>
+                    <th>Skills</th>
+                </tr>
+        `;
+
+        students.forEach(student => {
+
+            let average =
+                (student.programmingScore + student.mathematicsScore) / 2;
+
+            html += `
+                <tr>
+                    <td>${student.studentId}</td>
+                    <td>${student.studentName}</td>
+                    <td>${student.email}</td>
+                    <td>${student.courseName}</td>
+                    <td>${student.programmingScore}</td>
+                    <td>${student.mathematicsScore}</td>
+                    <td>${average.toFixed(2)}</td>
+                    <td>${(student.technicalSkills || []).join(", ")}</td>
+                </tr>
+            `;
+        });
+
+        html += "</table>";
+
+        container.innerHTML = html;
+    }
+
+    // 1. Add Student
+    document.getElementById("studentForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const student = {
+
+                studentId: Number(document.getElementById("studentId").value),
+                studentName: document.getElementById("studentName").value,
+                email: document.getElementById("email").value,
+                courseName: document.getElementById("courseName").value,
+
+                programmingScore:
+                    Number(document.getElementById("programmingScore").value),
+
+                mathematicsScore:
+                    Number(document.getElementById("mathematicsScore").value),
+
+                technicalSkills:
+                    document.getElementById("technicalSkills").value
+                    .split(",")
+                    .map(skill => skill.trim())
+                    .filter(skill => skill !== "")
+            };
+
+            try {
+
+                const response = await fetch(API, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(student)
+                });
+
+                await handleResponse(response);
+
+                showMessage("Student added successfully!");
+
+                document.getElementById("studentForm").reset();
+
+                loadStudents();
+
+            } catch(error) {
+
+                showMessage(error.message, false);
+            }
+        });
+
+    // 2. Retrieve All Students
+    async function loadStudents() {
+
+        try {
+
+            const response = await fetch(API);
+
+            const students = await handleResponse(response);
+
+            displayStudents(students, "studentTable");
+
+        } catch(error) {
+
+            showMessage(error.message, false);
+        }
+    }
+
+    // 3. Search Student By ID
+    async function searchStudent() {
+
+        const id = document.getElementById("searchId").value;
+
+        if (!id) {
+            showMessage("Please enter a student ID.", false);
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API}/${id}`);
+
+            const student = await handleResponse(response);
+
+            displayStudents([student], "searchResult");
+
+        } catch(error) {
+
+            document.getElementById("searchResult").innerHTML = "";
+            showMessage(error.message, false);
+        }
+    }
+
+    // 4. Update Student Using PATCH
+    async function updateStudent() {
+
+        const id = document.getElementById("updateId").value;
+
+        if (!id) {
+            showMessage("Please enter a student ID.", false);
+            return;
+        }
+
+        const updateData = {};
+
+        const programming =
+            document.getElementById("updateProgramming").value;
+
+        const mathematics =
+            document.getElementById("updateMathematics").value;
+
+        const skills =
+            document.getElementById("updateSkills").value;
+
+        if (programming !== "") {
+            updateData.programmingScore = Number(programming);
+        }
+
+        if (mathematics !== "") {
+            updateData.mathematicsScore = Number(mathematics);
+        }
+
+        if (skills !== "") {
+            updateData.technicalSkills = skills
+                .split(",")
+                .map(skill => skill.trim())
+                .filter(skill => skill !== "");
+        }
+
+        if (Object.keys(updateData).length === 0) {
+            showMessage("Enter at least one field to update.", false);
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API}/${id}`, {
+
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(updateData)
+            });
+
+            await handleResponse(response);
+
+            showMessage("Student updated successfully!");
+
+            loadStudents();
+
+        } catch(error) {
+
+            showMessage(error.message, false);
+        }
+    }
+
+    // 5. Delete Student
+    async function deleteStudent(id) {
+
+        if (!confirm("Are you sure you want to delete this student?")) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API}/${id}`, {
+                method: "DELETE"
+            });
+
+            await handleResponse(response);
+
+            showMessage("Student deleted successfully!");
+
+            loadStudents();
+
+        } catch(error) {
+
+            showMessage(error.message, false);
+        }
+    }
+
+    // 6. Display Merit List
+    async function loadMeritList() {
+
+        try {
+
+            const response = await fetch(`${API}/merit-list`);
+
+            const students = await handleResponse(response);
+
+            displayStudents(students, "studentTable");
+
+            showMessage("Merit list displayed successfully!");
+
+        } catch(error) {
+
+            showMessage(error.message, false);
+        }
+    }
+
+    // Initial loading
+    loadStudents();
+
+</script>
+
+</body>
+</html>

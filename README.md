@@ -12,29 +12,9 @@ A simple Student Management System built using **Spring Boot** and
 
 ## Getting Started
 
-1.  Clone this repository:
+<img width="940" height="210" alt="image" src="https://github.com/user-attachments/assets/70c118a7-3371-4ea6-a615-4ed0ce0013e9" />
 
-    ``` bash
-    git clone <repository-url>
-    ```
+<img width="940" height="775" alt="image" src="https://github.com/user-attachments/assets/45d242c5-4429-480c-a0ce-7aa0d70d749e" />
 
-2.  Create a MySQL database for the project.
+<img width="940" height="484" alt="image" src="https://github.com/user-attachments/assets/34e1af5e-19c0-4d0c-baad-40a4660af5a8" />
 
-3.  Update the database URL, username, and password in
-    `src/main/resources/application.properties`.
-
-4.  Run the application:
-
-    ``` bash
-    ./mvnw spring-boot:run
-    ```
-
-    On Windows, use:
-
-    ``` bash
-    mvnw.cmd spring-boot:run
-    ```
-
-## Author
-
-**Atul Kushwaha**
